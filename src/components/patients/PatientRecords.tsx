@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Patient } from '../../types';
+import { AuthUser, Patient } from '../../types';
 import { EditPatientModal } from './EditPatientModal';
 import {
   Users,
@@ -19,18 +19,22 @@ interface PatientRecordsProps {
   patients: Patient[];
   onUpdatePatient: (patient: Patient) => void;
   onDeletePatient: (patientId: string) => void;
+  currentUser: AuthUser;
 }
 
 export const PatientRecords: React.FC<PatientRecordsProps> = ({
   patients,
   onUpdatePatient,
   onDeletePatient,
+  currentUser,
 }) => {
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [selectedPatientForEdit, setSelectedPatientForEdit] = useState<Patient | null>(null);
   const [patientToDelete, setPatientToDelete] = useState<Patient | null>(null);
   const [inspectedNodeId, setInspectedNodeId] = useState<string | null>(patients[0]?.id || null);
 
+  const canEdit = currentUser.role === 'Admin' || currentUser.role === 'Dispatcher';
+  const canDelete = currentUser.role === 'Admin';
   // Search filter
   const filtered = patients.filter((p) => {
     return (
@@ -233,13 +237,16 @@ export const PatientRecords: React.FC<PatientRecordsProps> = ({
                     {/* Actions */}
                     <td className="py-3.5 px-3.5 text-right">
                       <div className="flex items-center justify-end gap-1.5">
-                        <button
+                        {canEdit && (
+                          <button
                           onClick={() => setSelectedPatientForEdit(pat)}
                           className="p-1.5 text-sky-700 hover:bg-sky-50 rounded border border-sky-200 transition-colors"
                           title="Edit patient record"
                         >
                           <Edit className="w-3.5 h-3.5" />
                         </button>
+                        )}
+                        {canDelete && (
                         <button
                           onClick={() => setPatientToDelete(pat)}
                           className="p-1.5 text-red-600 hover:bg-red-50 rounded border border-red-200 transition-colors"
@@ -247,6 +254,7 @@ export const PatientRecords: React.FC<PatientRecordsProps> = ({
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -258,7 +266,7 @@ export const PatientRecords: React.FC<PatientRecordsProps> = ({
       </div>
 
       {/* Edit Modal */}
-      {selectedPatientForEdit && (
+      {canEdit && selectedPatientForEdit && (
         <EditPatientModal
           patient={selectedPatientForEdit}
           onClose={() => setSelectedPatientForEdit(null)}
@@ -270,7 +278,7 @@ export const PatientRecords: React.FC<PatientRecordsProps> = ({
       )}
 
       {/* Delete Confirmation Modal */}
-      {patientToDelete && (
+      {canDelete && patientToDelete && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-lg max-w-md w-full p-5 border border-slate-200 shadow-xl space-y-4 text-xs">
             <div className="flex items-center gap-3">

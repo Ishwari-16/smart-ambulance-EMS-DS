@@ -413,7 +413,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                 ? 'First-Run Admin Setup'
                 : view === 'signup'
                 ? 'Create Staff Account'
-                : 'Sign In to Command Console'}
+                : 'Sign In'}
             </h2>
             <p className="text-xs text-slate-500">
               {view === 'bootstrap'

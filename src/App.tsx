@@ -706,6 +706,7 @@ export default function App() {
               {activeTab === 'patients' && (
                 <PatientRecords
                   patients={patients}
+                  currentUser={currentUser}
                   onUpdatePatient={(patient) => void handleUpdatePatient(patient)}
                   onDeletePatient={(id) => void handleDeletePatient(id)}
                 />

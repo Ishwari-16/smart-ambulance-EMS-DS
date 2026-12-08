@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Patient } from '../../types';
+import { Patient, AuthUser } from '../../types';
 import { Users, X, Save } from 'lucide-react';
 
 interface EditPatientModalProps {

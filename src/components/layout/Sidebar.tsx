@@ -51,23 +51,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onLogout,
 }) => {
   // 8 Core modules requested
-  const navItems: Array<{
+
+  const allNavItems: Array<{
     id: ActiveTab;
     label: string;
     icon: React.ReactNode;
     badge?: number | string;
     badgeColor?: string;
   }> = [
-    {
-      id: 'dashboard',
-      label: 'Dashboard',
-      icon: <LayoutDashboard className="w-4 h-4 shrink-0" />,
-    },
-    {
-      id: 'register',
-      label: 'Emergency Registration',
-      icon: <UserPlus className="w-4 h-4 shrink-0" />,
-    },
+    { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4 shrink-0" /> },
+    { id: 'register', label: 'Emergency Registration', icon: <UserPlus className="w-4 h-4 shrink-0" /> },
     {
       id: 'emergencies',
       label: 'Emergency Management',
@@ -82,11 +75,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       badge: availableAmbulanceCount,
       badgeColor: 'bg-emerald-600 text-white',
     },
-    {
-      id: 'routes',
-      label: 'Route Management',
-      icon: <Route className="w-4 h-4 shrink-0" />,
-    },
+    { id: 'routes', label: 'Route Management', icon: <Route className="w-4 h-4 shrink-0" /> },
     {
       id: 'patients',
       label: 'Patient Records',
@@ -94,17 +83,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
       badge: totalPatientCount,
       badgeColor: 'bg-slate-700 text-white',
     },
-    {
-      id: 'history',
-      label: 'Emergency History',
-      icon: <History className="w-4 h-4 shrink-0" />,
-    },
-    {
-      id: 'analytics',
-      label: 'Reports and Analytics',
-      icon: <BarChart3 className="w-4 h-4 shrink-0" />,
-    },
+    { id: 'history', label: 'Emergency History', icon: <History className="w-4 h-4 shrink-0" /> },
+    { id: 'analytics', label: 'Reports and Analytics', icon: <BarChart3 className="w-4 h-4 shrink-0" /> },
   ];
+
+  const navItems = allNavItems.filter((item) => {
+    if (currentUser.role === 'Hospital Staff') {
+      return item.id !== 'register';
+    }
+    return true;
+  });
+
 
   const handleNavClick = (tabId: ActiveTab) => {
     onSelectTab(tabId);

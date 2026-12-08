@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { db } from '../config/db.ts';
 import { serializeAmbulance, serializeEmergency } from '../models/serializers.ts';
 import type { DbAmbulanceRow, DbEmergencyRow } from '../models/serializers.ts';
-import { requireAuth } from '../utils/auth.ts';
+import { requireAuth, requireRole } from '../utils/auth.ts';
 
 const VALID_STATUSES = new Set(['Available', 'Assigned', 'On the Way', 'Busy', 'Completed']);
 
@@ -17,7 +17,7 @@ ambulanceRouter.get('/', (_req, res) => {
 });
 
 // Enroll a new ambulance
-ambulanceRouter.post('/', (req, res) => {
+ambulanceRouter.post('/', requireRole('Admin', 'Dispatcher'), (req, res) => {
   const {
     id,
     plateNumber,
@@ -71,7 +71,7 @@ ambulanceRouter.post('/', (req, res) => {
 });
 
 // Update ambulance status
-ambulanceRouter.patch('/:id/status', (req, res) => {
+ambulanceRouter.patch('/:id/status', requireRole('Admin', 'Dispatcher'), (req, res) => {
   const { status } = req.body || {};
   if (typeof status !== 'string' || !VALID_STATUSES.has(status)) {
     res.status(400).json({ error: 'Invalid ambulance status.' });
@@ -101,7 +101,7 @@ ambulanceRouter.patch('/:id/status', (req, res) => {
 });
 
 // Direct ambulance assignment API
-ambulanceRouter.post('/:id/assign', (req, res) => {
+ambulanceRouter.post('/:id/assign', requireRole('Admin', 'Dispatcher'), (req, res) => {
   const ambulanceId = req.params.id;
   const { emergencyId, hospitalId, hospitalName, distanceKm, estimatedMins } = req.body || {};
 
