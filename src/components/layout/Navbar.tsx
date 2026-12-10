@@ -59,8 +59,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   }, []);
 
   const isAdmin = currentUser.role === 'Admin';
-const isHospitalStaff = currentUser.role === 'Hospital Staff';
-const canOperate = currentUser.role === 'Admin' || currentUser.role === 'Dispatcher';
+
   return (
     <header className="sticky top-0 z-40 bg-[#0F2042] text-white border-b border-blue-900/60 shadow-sm">
       <div className="flex items-center justify-between gap-2 sm:gap-4 px-3 sm:px-4 lg:px-6 h-16">
@@ -90,8 +89,7 @@ const canOperate = currentUser.role === 'Admin' || currentUser.role === 'Dispatc
         </div>
 
         {/* Center: Live Simulation Status & Real-time Telemetry (Desktop/Tablet) */}
-        {canOperate && (
-        <div className="hidden xl:flex items-center gap-4 text-xs text-sky-100"> 
+        <div className="hidden xl:flex items-center gap-4 text-xs text-sky-100">
           {/* Simulation Toggle & Live Badge */}
           <button
             onClick={onToggleSimulation}
@@ -143,7 +141,6 @@ const canOperate = currentUser.role === 'Admin' || currentUser.role === 'Dispatc
             <span className="tabular-nums">{time}</span>
           </div>
         </div>
-        )}
 
         {/* Right Actions */}
         <div className="flex items-center gap-2 shrink-0">

@@ -260,7 +260,7 @@ export default function App() {
       addToast(
         'info',
         'Incoming 911 Distress Call (Simulated)',
-        `Case ${res.emergency.id} (${chosenType.priority}): ${chosenType.type} at ${randomNode.shortCode}. Pushed to Min-Heap.`
+        `Case ${res.emergency.id} (${chosenType.priority}): ${chosenType.type} at ${randomNode.shortCode}. Added to triage list.`
       );
     } catch {
       // Silently skip if session ended mid-tick
@@ -294,7 +294,7 @@ export default function App() {
         addToast(
           'success',
           'Emergency Case Resolved',
-          `Emergency ${emergencyId} completed and archived. Ambulance ${res.historyCase.ambulanceId} returned to Available queue.`
+          `Emergency ${emergencyId} completed and archived. Ambulance ${res.historyCase.ambulanceId} is now Available.`
         );
       } catch (err) {
         addToast(
@@ -405,7 +405,7 @@ export default function App() {
       addToast(
         'success',
         'Emergency Call Logged',
-        `Case ${res.emergency.id} saved to database with Key ${data.priority}. Ready for ambulance allocation.`
+        `Case ${res.emergency.id} saved with priority ${data.priority}. Ready for ambulance dispatch.`
       );
 
       setActiveTab('emergencies');
@@ -706,7 +706,6 @@ export default function App() {
               {activeTab === 'patients' && (
                 <PatientRecords
                   patients={patients}
-                  currentUser={currentUser}
                   onUpdatePatient={(patient) => void handleUpdatePatient(patient)}
                   onDeletePatient={(id) => void handleDeletePatient(id)}
                 />

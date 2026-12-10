@@ -1,6 +1,6 @@
 {
   "name": "Smart Ambulance & Emergency Management System",
-  "description": "Hospital emergency management system featuring triage priority queue, ambulance dispatch, Dijkstra graph routing, patient records, and interactive DSA visualizers.",
+  "description": "Hospital emergency management system featuring priority triage, ambulance dispatch, fastest hospital routing, and patient records.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

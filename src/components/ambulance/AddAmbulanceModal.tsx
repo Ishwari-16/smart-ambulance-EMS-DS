@@ -172,7 +172,7 @@ export const AddAmbulanceModal: React.FC<AddAmbulanceModalProps> = ({
                   onChange={() => setStatus('Available')}
                   className="text-emerald-600"
                 />
-                <span className="text-emerald-700 font-bold">Available (Ready for Queue)</span>
+                <span className="text-emerald-700 font-bold">Available (Ready for Dispatch)</span>
               </label>
               <label className="flex items-center gap-1.5 cursor-pointer">
                 <input

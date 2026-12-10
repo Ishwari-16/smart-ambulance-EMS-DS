@@ -166,10 +166,10 @@ export const ReportsAnalytics: React.FC<ReportsAnalyticsProps> = ({
             <div>
               <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider flex items-center gap-1.5">
                 <PieChart className="w-4 h-4 text-sky-600" />
-                Emergencies by Priority Level (Triage Heap)
+                Emergencies by Priority Level
               </h3>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                Proportion of distress calls mapped into Min-Heap levels
+                Distribution of emergency calls across triage severity tiers
               </p>
             </div>
             <span className="font-mono text-xs text-slate-400">Total: {totalIncidents}</span>
@@ -255,7 +255,7 @@ export const ReportsAnalytics: React.FC<ReportsAnalyticsProps> = ({
           </div>
 
           <div className="pt-2 text-[11px] text-slate-500 border-t border-slate-100">
-            Formula: Priority weights determine extraction order in C Min-Heap.
+            Priority levels guide dispatch order so critical P1 emergencies are handled first.
           </div>
         </div>
 

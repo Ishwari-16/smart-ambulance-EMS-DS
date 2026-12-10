@@ -111,7 +111,7 @@ export const DispatchModal: React.FC<DispatchModalProps> = ({
           {/* Section 1: Select Ambulance from FIFO Queue */}
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2 flex items-center justify-between">
-              <span>1. Allocate Available Ambulance (FIFO Order)</span>
+              <span>1. Select Available Ambulance</span>
               <span className="text-emerald-700 font-semibold normal-case text-[11px]">
                 {availableAmbulances.length} Units Available
               </span>
@@ -137,8 +137,8 @@ export const DispatchModal: React.FC<DispatchModalProps> = ({
                       }`}
                     >
                       {idx === 0 && (
-                        <span className="absolute top-2 right-2 px-1.5 py-0.2 bg-emerald-600 text-white rounded text-[9.5px] font-bold">
-                          FIFO HEAD
+                        <span className="absolute top-2 right-2 px-1.5 py-0.5 bg-emerald-600 text-white rounded text-[9.5px] font-bold">
+                          RECOMMENDED
                         </span>
                       )}
                       <div className="flex items-center gap-2">
@@ -195,10 +195,10 @@ export const DispatchModal: React.FC<DispatchModalProps> = ({
             <div className="flex items-center justify-between text-sky-300">
               <span className="font-bold flex items-center gap-1.5 text-xs">
                 <Route className="w-4 h-4 text-sky-400" />
-                Dijkstra Shortest Route Calculation
+                Fastest Route to Hospital
               </span>
-              <span className="font-mono text-[10.5px] text-emerald-400 bg-emerald-950 px-1.5 py-0.5 rounded border border-emerald-800">
-                Optimal Path Found
+              <span className="text-[10.5px] text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800 font-semibold">
+                Best Route
               </span>
             </div>
 
@@ -219,7 +219,7 @@ export const DispatchModal: React.FC<DispatchModalProps> = ({
             </div>
 
             <div className="pt-1">
-              <span className="text-[10.5px] text-slate-400">Road Path Traversed:</span>
+              <span className="text-[10.5px] text-slate-400">Route Stops:</span>
               <div className="flex items-center gap-1.5 flex-wrap mt-1">
                 {routeResult.path.map((nodeId, idx) => {
                   const node = CITY_NODES.find((n) => n.id === nodeId);

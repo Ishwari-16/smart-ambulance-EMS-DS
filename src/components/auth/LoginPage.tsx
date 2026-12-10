@@ -338,7 +338,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             <div className="flex items-start gap-3 p-3 rounded-lg bg-[#0F2042] border border-blue-900/50">
               <Activity className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
               <div>
-                <p className="text-xs font-bold text-white">Priority Queue Triage (Min-Heap)</p>
+                <p className="text-xs font-bold text-white">Critical Priority Triage</p>
                 <p className="text-[11px] text-slate-300 mt-0.5">
                   Automatically prioritizes P1 critical emergencies ahead of lower-acuity cases.
                 </p>
@@ -358,9 +358,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             <div className="flex items-start gap-3 p-3 rounded-lg bg-[#0F2042] border border-blue-900/50">
               <Route className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
               <div>
-                <p className="text-xs font-bold text-white">Dijkstra Shortest-Path Routing</p>
+                <p className="text-xs font-bold text-white">Fastest Hospital Routing</p>
                 <p className="text-[11px] text-slate-300 mt-0.5">
-                  Interactive weighted city road network calculating optimal trauma transfers.
+                  Interactive city road network calculating the fastest trauma transfer routes.
                 </p>
               </div>
             </div>
@@ -413,7 +413,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                 ? 'First-Run Admin Setup'
                 : view === 'signup'
                 ? 'Create Staff Account'
-                : 'Sign In'}
+                : 'Sign In to Command Console'}
             </h2>
             <p className="text-xs text-slate-500">
               {view === 'bootstrap'

@@ -12,7 +12,7 @@ import type {
   DbPatientRow,
   DbHistoryRow,
 } from '../models/serializers.ts';
-import { requireAuth, requireRole } from '../utils/auth.ts';
+import { requireAuth } from '../utils/auth.ts';
 
 const VALID_PRIORITIES = new Set(['P1', 'P2', 'P3', 'P4']);
 
@@ -35,7 +35,7 @@ emergencyRouter.get('/', (_req, res) => {
 });
 
 // Create emergency request (and persist new patient if not already in patients table)
-emergencyRouter.post('/', requireRole('Admin', 'Dispatcher'), (req, res) => {
+emergencyRouter.post('/', (req, res) => {
   const {
     id,
     patientId,
@@ -140,7 +140,7 @@ emergencyRouter.post('/', requireRole('Admin', 'Dispatcher'), (req, res) => {
 });
 
 // Dispatch an ambulance to an emergency
-emergencyRouter.post('/:id/dispatch', requireRole('Admin', 'Dispatcher'), (req, res) => {
+emergencyRouter.post('/:id/dispatch', (req, res) => {
   const emergencyId = req.params.id;
   const { ambulanceId, hospitalId, hospitalName, distanceKm, estimatedMins } = req.body || {};
 
@@ -234,7 +234,7 @@ emergencyRouter.post('/:id/dispatch', requireRole('Admin', 'Dispatcher'), (req, 
 });
 
 // Mark emergency completed, archive to emergency_history, and free ambulance
-emergencyRouter.post('/:id/complete', requireRole('Admin', 'Dispatcher'), (req, res) => {
+emergencyRouter.post('/:id/complete', (req, res) => {
   const emergencyId = req.params.id;
   const { outcomeNote } = req.body || {};
 
@@ -331,7 +331,7 @@ emergencyRouter.post('/:id/complete', requireRole('Admin', 'Dispatcher'), (req, 
 });
 
 // Delete emergency request
-emergencyRouter.delete('/:id', requireRole('Admin'), (req, res) => {
+emergencyRouter.delete('/:id', (req, res) => {
   const result = db.transaction(() => {
     const emr = db.prepare('SELECT * FROM emergencies WHERE id = ?').get(req.params.id) as
       | DbEmergencyRow
@@ -358,4 +358,3 @@ emergencyRouter.delete('/:id', requireRole('Admin'), (req, res) => {
 
   res.json({ deletedId: req.params.id });
 });
-

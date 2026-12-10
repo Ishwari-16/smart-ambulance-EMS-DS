@@ -1,10 +1,4 @@
-import type {
-  Patient,
-  Ambulance,
-  EmergencyRequest,
-  CompletedEmergency,
-  SystemAction
-} from '../types/index.ts';
+import { Patient, Ambulance, EmergencyRequest, CompletedEmergency, SystemAction } from '../types';
 
 export const INITIAL_PATIENTS: Patient[] = [
   {

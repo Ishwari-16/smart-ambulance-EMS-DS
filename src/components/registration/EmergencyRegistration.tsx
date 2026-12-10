@@ -9,10 +9,10 @@ import {
   Calendar,
   MapPin,
   FileText,
-  AlertTriangle,
   Flame,
   CheckCircle2,
   Sparkles,
+  Clock,
 } from 'lucide-react';
 
 interface EmergencyRegistrationProps {
@@ -179,13 +179,13 @@ export const EmergencyRegistration: React.FC<EmergencyRegistrationProps> = ({
             Emergency Intake & Triage Registration
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Log incoming 911/dispatch calls and push directly into the priority triage queue
+            Log incoming emergency calls and assign triage priority for rapid dispatch
           </p>
         </div>
 
         {/* Quick Demo Pre-fill buttons */}
         <div className="flex items-center gap-1.5 text-xs">
-          <span className="text-slate-400 font-medium hidden md:inline">Faculty Demo Auto-fill:</span>
+          <span className="text-slate-400 font-medium hidden md:inline">Quick Sample Fill:</span>
           <button
             type="button"
             onClick={() => handleQuickDemoFill('cardiac')}
@@ -248,7 +248,7 @@ export const EmergencyRegistration: React.FC<EmergencyRegistrationProps> = ({
             {patientMode === 'existing' && (
               <div className="p-3 bg-sky-50 border border-sky-200 rounded-md">
                 <label className="block text-xs font-semibold text-sky-900 mb-1">
-                  Select Existing Patient from Linked List Directory:
+                  Select Existing Patient Record:
                 </label>
                 <select
                   value={selectedExistingId}
@@ -385,7 +385,7 @@ export const EmergencyRegistration: React.FC<EmergencyRegistrationProps> = ({
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Incident Location (Graph Node) <span className="text-red-500">*</span>
+                  Incident Location <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
@@ -396,7 +396,7 @@ export const EmergencyRegistration: React.FC<EmergencyRegistrationProps> = ({
                   >
                     {CITY_NODES.map((node) => (
                       <option key={node.id} value={node.id}>
-                        {node.name} [{node.shortCode}] - {node.type.toUpperCase()}
+                        {node.name} ({node.shortCode})
                       </option>
                     ))}
                   </select>
@@ -407,9 +407,9 @@ export const EmergencyRegistration: React.FC<EmergencyRegistrationProps> = ({
             {/* Priority Level Selector */}
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center justify-between">
-                <span>Priority Level (Triage Key) <span className="text-red-500">*</span></span>
+                <span>Priority Level <span className="text-red-500">*</span></span>
                 <span className="text-[11px] text-slate-400 font-normal">
-                  Determines position in Min-Heap Priority Queue
+                  Higher priority cases appear first for immediate dispatch
                 </span>
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -475,7 +475,7 @@ export const EmergencyRegistration: React.FC<EmergencyRegistrationProps> = ({
             {/* Submit Action */}
             <div className="pt-2 flex items-center justify-between">
               <span className="text-[11px] text-slate-500">
-                Data persists in local storage & logs to System Operation Stack
+                Records are saved securely and prioritized automatically
               </span>
               <button
                 type="submit"
@@ -502,8 +502,8 @@ export const EmergencyRegistration: React.FC<EmergencyRegistrationProps> = ({
                 <span className={`text-xs font-bold ${PRIORITY_CONFIG[priority].textClass}`}>
                   {PRIORITY_CONFIG[priority].label}
                 </span>
-                <span className="text-[10.5px] font-mono px-1.5 py-0.5 rounded bg-white/70 border border-slate-200">
-                  Heap Key = {priority === 'P1' ? '1' : priority === 'P2' ? '2' : priority === 'P3' ? '3' : '4'}
+                <span className="text-[10.5px] font-semibold px-2 py-0.5 rounded bg-white/80 border border-slate-200">
+                  {priority === 'P1' ? 'Immediate Response' : priority === 'P2' ? 'Urgent Response' : priority === 'P3' ? 'Standard Response' : 'Scheduled'}
                 </span>
               </div>
               <p className="text-xs text-slate-700 mt-1.5 leading-relaxed">
@@ -529,18 +529,17 @@ export const EmergencyRegistration: React.FC<EmergencyRegistrationProps> = ({
             </div>
           </div>
 
-          {/* DSA Technical Concept Box */}
-          <div className="bg-[#0F2042] text-white rounded-lg p-4 shadow-xs text-xs">
-            <div className="flex items-center gap-2 mb-2 text-sky-300 font-bold">
-              <AlertTriangle className="w-4 h-4 text-sky-400" />
-              <span>DSA: Priority Queue Insertion</span>
+          {/* Dispatcher Quick Checklist */}
+          <div className="bg-[#0F2042] text-white rounded-lg p-4 shadow-xs text-xs space-y-2.5">
+            <div className="flex items-center gap-2 text-sky-300 font-bold">
+              <Clock className="w-4 h-4 text-sky-400" />
+              <span>Intake Dispatch Guidelines</span>
             </div>
-            <p className="text-[11px] text-slate-300 leading-relaxed">
-              When this emergency is submitted, it performs an <span className="text-sky-300 font-mono">insert()</span> operation into the Min-Heap tree in <span className="text-sky-300 font-mono">O(log N)</span> time. Critical cases (<span className="text-red-400 font-mono">P1</span>) bubble up to the root to ensure immediate dispatch.
-            </p>
-            <div className="mt-3 p-2 rounded bg-black/30 border border-blue-900/60 font-mono text-[10.5px] text-sky-200">
-              Heap.insert({'{'} id: "{patientId}", priority: "{priority}" {'}'});
-            </div>
+            <ul className="text-[11px] text-slate-300 space-y-1.5 leading-relaxed list-disc pl-4">
+              <li>Verify exact pickup landmark and caller callback number.</li>
+              <li>P1 critical calls are escalated to the top of active dispatch.</li>
+              <li>Note airway, bleeding, or consciousness updates for responding paramedics.</li>
+            </ul>
           </div>
         </div>
       </div>
@@ -600,7 +599,7 @@ export const EmergencyRegistration: React.FC<EmergencyRegistrationProps> = ({
                 onClick={confirmRegistration}
                 className="px-4 py-1.5 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded transition-colors"
               >
-                Confirm & Push to Heap
+                Confirm & Register Emergency
               </button>
             </div>
           </div>

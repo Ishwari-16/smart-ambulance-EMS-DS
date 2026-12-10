@@ -17,7 +17,6 @@ import {
   Radio,
   MapPin,
   Send,
-  Binary,
   Info,
   TrendingUp,
 } from 'lucide-react';
@@ -122,7 +121,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             className="flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-md bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-sm transition-colors"
           >
             <MapPin className="w-3.5 h-3.5 text-sky-600" />
-            <span>Interactive Road Graph</span>
+            <span>Route Map</span>
           </button>
         </div>
       </div>
@@ -165,7 +164,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             <span className="text-xs text-red-600/80 ml-1.5 font-medium">immediate triage</span>
           </div>
           <div className="mt-3 pt-2 border-t border-red-200/60 flex items-center justify-between text-[11px] text-red-800">
-            <span>Min-Heap Root:</span>
+            <span>Triage Status:</span>
             <span className="font-bold">
               {criticalEmergencies > 0 ? 'Urgent Dispatch' : 'Normal'}
             </span>
@@ -188,7 +187,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             <span className="text-xs text-emerald-600/80 ml-1.5 font-medium">ready on standby</span>
           </div>
           <div className="mt-3 pt-2 border-t border-emerald-200/60 flex items-center justify-between text-[11px] text-emerald-800">
-            <span>FIFO Front:</span>
+            <span>Next Unit Ready:</span>
             <span className="font-mono font-semibold">
               {nextAvailableAmbulance ? nextAvailableAmbulance.id : 'None'}
             </span>
@@ -246,7 +245,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             <div className="flex items-center gap-2">
               <AlertOctagon className="w-4 h-4 text-red-600" />
               <h3 className="text-sm font-bold text-slate-900">
-                Recent Emergency Requests (Priority Queue)
+                Recent Emergency Requests
               </h3>
             </div>
             <button
@@ -375,8 +374,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
           <div className="p-3 bg-slate-50 border-b border-slate-200 text-xs">
             <div className="flex items-center justify-between mb-1">
-              <span className="font-semibold text-slate-700">Dispatch Ready Line (FIFO)</span>
-              <span className="text-[10px] text-slate-500 font-mono">First-In First-Out</span>
+              <span className="font-semibold text-slate-700">Standby Ambulances Ready</span>
+              <span className="text-[10px] text-emerald-700 font-semibold">Immediate Dispatch</span>
             </div>
             <div className="flex items-center gap-1.5 overflow-x-auto py-1">
               {ambulances
@@ -387,14 +386,14 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                     className="shrink-0 px-2.5 py-1 bg-white border border-emerald-300 rounded text-center shadow-2xs"
                   >
                     <div className="text-[10px] text-emerald-700 font-bold">
-                      {idx === 0 ? 'FRONT' : `#${idx + 1}`}
+                      {idx === 0 ? 'NEXT' : `#${idx + 1}`}
                     </div>
                     <div className="font-mono text-xs font-bold text-slate-800">{a.id}</div>
                   </div>
                 ))}
               {ambulances.filter((a) => a.status === 'Available').length === 0 && (
                 <span className="text-xs text-red-600 font-medium">
-                  Queue empty - all ambulances dispatched or in transit.
+                  No standby units — all ambulances are currently dispatched or in transit.
                 </span>
               )}
             </div>

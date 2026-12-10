@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { EmergencyRequest, PriorityLevel, EmergencyStatus, Ambulance } from '../../types';
 import { PRIORITY_CONFIG } from '../../utils/storage';
-import { MinHeapVisualizer } from './MinHeapVisualizer';
 import {
   AlertOctagon,
   Search,
@@ -9,12 +8,12 @@ import {
   ArrowUpDown,
   Send,
   CheckCircle2,
-  Clock,
   MapPin,
   Flame,
   Phone,
   Eye,
   Trash2,
+  Plus,
 } from 'lucide-react';
 
 interface EmergencyManagementProps {
@@ -104,33 +103,45 @@ export const EmergencyManagement: React.FC<EmergencyManagementProps> = ({
         <div>
           <h2 className="text-xl font-extrabold text-[#0F2042] tracking-tight flex items-center gap-2">
             <AlertOctagon className="w-5 h-5 text-red-600" />
-            Emergency Requests & Priority Queue Triage
+            Emergency Requests & Triage Management
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Prioritize patient distress calls using Min-Heap priority triage and manage ambulance dispatch lifecycle
+            Review incoming emergency calls sorted by urgency and manage ambulance dispatch
           </p>
         </div>
 
-        {/* Priority Quick Badges */}
-        <div className="flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="px-2 py-0.5 rounded bg-red-100 text-red-800 font-bold border border-red-200">
+        {/* Priority Quick Badges & Actions */}
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="px-2 py-1 rounded bg-red-100 text-red-800 font-bold border border-red-200">
             {emergencies.filter((e) => e.priority === 'P1').length} Critical (P1)
           </span>
-          <span className="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold border border-amber-200">
+          <span className="px-2 py-1 rounded bg-amber-100 text-amber-800 font-bold border border-amber-200">
             {emergencies.filter((e) => e.priority === 'P2').length} High (P2)
           </span>
-          <span className="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-bold border border-sky-200">
+          <span className="px-2 py-1 rounded bg-sky-100 text-sky-800 font-bold border border-sky-200">
             {emergencies.filter((e) => e.priority === 'P3' || e.priority === 'P4').length} Moderate/Low
           </span>
+          {onInsertSampleEmergency && (
+            <button
+              type="button"
+              onClick={onInsertSampleEmergency}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold border border-slate-300 transition-colors"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Simulate Call</span>
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={emergencies.filter((e) => e.status === 'Pending').length === 0}
+            onClick={handleExtractMin}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#0F2042] hover:bg-blue-900 disabled:opacity-45 disabled:cursor-not-allowed text-white font-bold shadow-xs transition-colors"
+          >
+            <Send className="w-3.5 h-3.5 text-sky-400" />
+            <span>Dispatch Next Urgent</span>
+          </button>
         </div>
       </div>
-
-      {/* Min-Heap Priority Queue Educational Visualizer */}
-      <MinHeapVisualizer
-        emergencies={emergencies}
-        onExtractMin={handleExtractMin}
-        onInsertSample={onInsertSampleEmergency || (() => {})}
-      />
 
       {/* Filter and Search Bar */}
       <div className="bg-white p-3.5 rounded-lg border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs">
@@ -184,7 +195,7 @@ export const EmergencyManagement: React.FC<EmergencyManagementProps> = ({
               onChange={(e) => setSortBy(e.target.value as any)}
               className="p-1.5 bg-white border border-slate-200 rounded text-slate-700 font-medium focus:outline-none"
             >
-              <option value="priority">Sort: Min-Heap Priority (P1 → P4)</option>
+              <option value="priority">Sort: Priority (P1 → P4)</option>
               <option value="status">Sort: Status (Pending First)</option>
               <option value="time">Sort: Case ID / Recent</option>
             </select>
@@ -330,7 +341,7 @@ export const EmergencyManagement: React.FC<EmergencyManagementProps> = ({
                             <button
                               onClick={() => onOpenDispatch(item)}
                               className="px-2.5 py-1.5 rounded text-[11px] font-bold bg-[#0F2042] text-white hover:bg-blue-900 transition-colors shadow-xs flex items-center gap-1"
-                              title="Assign available ambulance from FIFO queue"
+                              title="Assign available ambulance"
                             >
                               <Send className="w-3 h-3 text-sky-400" />
                               <span>Dispatch</span>
@@ -356,7 +367,7 @@ export const EmergencyManagement: React.FC<EmergencyManagementProps> = ({
                                 onViewRoute(item.locationId, item.destinationHospitalId || 'H1')
                               }
                               className="p-1.5 text-slate-600 hover:text-sky-700 hover:bg-slate-100 rounded transition-colors"
-                              title="View route on road network graph"
+                              title="View hospital route"
                             >
                               <MapPin className="w-3.5 h-3.5" />
                             </button>
@@ -394,8 +405,8 @@ export const EmergencyManagement: React.FC<EmergencyManagementProps> = ({
           <span>
             Displaying {sorted.length} of {emergencies.length} emergency requests
           </span>
-          <span className="font-mono text-[11px]">
-            Min-Heap processing order: P1 Critical processed first
+          <span className="text-[11px]">
+            Triage order: Critical (P1) emergencies appear first
           </span>
         </div>
       </div>

@@ -1,21 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState } from 'react';
 import { CITY_NODES, CITY_EDGES, calculateDijkstraShortestPath } from '../../data/graphNetwork';
-import { RouteResult, GraphNode, DijkstraStep } from '../../types';
+import { RouteResult, GraphNode } from '../../types';
 import {
   Route,
   Navigation,
   MapPin,
   Clock,
-  ArrowRight,
-  Hospital,
   Compass,
-  Play,
-  Pause,
   RotateCcw,
-  CheckCircle2,
-  Table,
-  SkipForward,
-  Info,
 } from 'lucide-react';
 
 interface RouteManagementProps {
@@ -30,115 +22,42 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
   const [sourceId, setSourceId] = useState<string>(initialSourceId);
   const [destinationId, setDestinationId] = useState<string>(initialDestId);
 
-  // Computed Dijkstra Result
+  // Underlying shortest-path solver computes optimal route
   const [routeResult, setRouteResult] = useState<RouteResult>(() =>
     calculateDijkstraShortestPath(initialSourceId, initialDestId)
   );
 
-  // Visualization Player State (Controls 1-5 as requested)
-  const [currentStepIndex, setCurrentStepIndex] = useState<number>(-1); // -1 = full completed view
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [hoveredNode, setHoveredNode] = useState<GraphNode | null>(null);
-  const playIntervalRef = useRef<any>(null);
 
-  // Re-compute route when endpoints change
   const handleComputeRoute = (src: string, dest: string) => {
     setSourceId(src);
     setDestinationId(dest);
     const result = calculateDijkstraShortestPath(src, dest);
     setRouteResult(result);
-    setCurrentStepIndex(-1); // show finished path
-    setIsPlaying(false);
   };
 
-  // 1. Select Start Location
   const handleSelectStart = (src: string) => {
     handleComputeRoute(src, destinationId);
   };
 
-  // 2. Select Destination
   const handleSelectDestination = (dest: string) => {
     handleComputeRoute(sourceId, dest);
   };
 
-  // 3. Find Shortest Route
   const handleFindShortestRoute = () => {
     handleComputeRoute(sourceId, destinationId);
   };
 
-  // 4. Start Visualization (Step-by-step playback)
-  const handleStartVisualization = () => {
-    setCurrentStepIndex(0);
-    setIsPlaying(true);
+  const handleResetRoute = () => {
+    handleComputeRoute('N1', 'H1');
   };
 
-  const handlePauseVisualization = () => {
-    setIsPlaying(false);
-  };
-
-  const handleStepForward = () => {
-    if (currentStepIndex < routeResult.steps.length - 1) {
-      setCurrentStepIndex((prev) => prev + 1);
-    } else {
-      setCurrentStepIndex(-1);
-      setIsPlaying(false);
-    }
-  };
-
-  // 5. Reset Graph
-  const handleResetGraph = () => {
-    setIsPlaying(false);
-    if (playIntervalRef.current) clearInterval(playIntervalRef.current);
-    setCurrentStepIndex(-1);
-    setSourceId('N1');
-    setDestinationId('H1');
-    const result = calculateDijkstraShortestPath('N1', 'H1');
-    setRouteResult(result);
-  };
-
-  // Step Auto-play interval
-  useEffect(() => {
-    if (isPlaying) {
-      playIntervalRef.current = setInterval(() => {
-        setCurrentStepIndex((prev) => {
-          if (prev >= routeResult.steps.length - 1) {
-            setIsPlaying(false);
-            return -1; // Finished
-          }
-          return prev + 1;
-        });
-      }, 1500);
-    } else {
-      if (playIntervalRef.current) clearInterval(playIntervalRef.current);
-    }
-
-    return () => {
-      if (playIntervalRef.current) clearInterval(playIntervalRef.current);
-    };
-  }, [isPlaying, routeResult.steps.length]);
-
-  // Click on node directly from SVG graph
   const handleNodeClick = (nodeId: string) => {
     if (nodeId === sourceId) return;
-    setDestinationId(nodeId);
     handleComputeRoute(sourceId, nodeId);
   };
 
-  // Active step details
-  const isStepping = currentStepIndex >= 0 && currentStepIndex < routeResult.steps.length;
-  const activeStep: DijkstraStep | null = isStepping
-    ? routeResult.steps[currentStepIndex]
-    : null;
-
-  // Determine visited vs unvisited sets
-  const visitedSet = new Set<string>(
-    activeStep ? activeStep.visitedNodes : routeResult.path
-  );
-  const currentNodeId = activeStep ? activeStep.currentNode : null;
-
-  // Check if edge is traversed in final path
   const isEdgeOnPath = (u: string, v: string) => {
-    if (isStepping) return false;
     for (let i = 0; i < routeResult.path.length - 1; i++) {
       const a = routeResult.path[i];
       const b = routeResult.path[i + 1];
@@ -154,34 +73,28 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
         <div>
           <h2 className="text-xl font-extrabold text-[#0F2042] tracking-tight flex items-center gap-2">
             <Route className="w-5 h-5 text-sky-600" />
-            Interactive Road Network Graph & Dijkstra Solver
+            Hospital Route Planner & City Road Map
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Demonstrates real-time shortest-path vertex relaxation across weighted road network edges
+            Find the fastest ambulance route between incident locations and trauma hospitals
           </p>
         </div>
 
         <div className="flex items-center gap-2 text-xs">
-          <span className="font-mono text-[11px] bg-sky-100 text-sky-900 px-2.5 py-1 rounded font-bold border border-sky-200">
-            Graph: |V| = {CITY_NODES.length} Nodes · |E| = {CITY_EDGES.length} Weighted Edges
+          <span className="text-[11px] bg-sky-50 text-sky-900 px-2.5 py-1 rounded font-semibold border border-sky-200">
+            {CITY_NODES.length} City Locations · {CITY_NODES.filter((n) => n.type === 'hospital').length} Trauma Hospitals
           </span>
         </div>
       </div>
 
-      {/* 5 Controls Strip as strictly requested:
-          1. Select Start Location
-          2. Select Destination
-          3. Find Shortest Route
-          4. Start Visualization
-          5. Reset Graph
-      */}
-      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs space-y-3.5">
+      {/* Route Selection Controls */}
+      <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          {/* 1. Start Location */}
+          {/* Start Location */}
           <div>
             <label className="block text-slate-700 font-bold mb-1 flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block shrink-0" />
-              1. Start Location (Incident / Ambulance)
+              Pickup / Start Location
             </label>
             <select
               value={sourceId}
@@ -196,11 +109,11 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
             </select>
           </div>
 
-          {/* 2. Destination Hospital */}
+          {/* Destination Hospital */}
           <div>
             <label className="block text-slate-700 font-bold mb-1 flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-red-500 inline-block shrink-0" />
-              2. Destination Hospital
+              Destination Location
             </label>
             <select
               value={destinationId}
@@ -209,118 +122,73 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
             >
               {CITY_NODES.map((n) => (
                 <option key={n.id} value={n.id}>
-                  [{n.shortCode}] {n.name} {n.type === 'hospital' ? '(Trauma Center)' : ''}
+                  [{n.shortCode}] {n.name} {n.type === 'hospital' ? '(Hospital)' : ''}
                 </option>
               ))}
             </select>
           </div>
 
-          {/* 3. Find Shortest Route Button */}
+          {/* Find Fastest Route Button */}
           <div className="flex items-end">
             <button
+              type="button"
               onClick={handleFindShortestRoute}
               className="w-full h-[38px] flex items-center justify-center gap-1.5 px-3 py-2 bg-[#0F2042] hover:bg-blue-900 text-white font-bold rounded shadow-2xs transition-colors"
             >
               <Navigation className="w-3.5 h-3.5 text-sky-400" />
-              <span>3. Find Shortest Route</span>
+              <span>Find Fastest Route</span>
             </button>
           </div>
 
-          {/* 4 & 5. Visualization Controls & Reset */}
-          <div className="flex items-end gap-2">
-            {/* 4. Start Visualization (Play/Pause/Step) */}
-            {isPlaying ? (
-              <button
-                onClick={handlePauseVisualization}
-                className="flex-1 h-[38px] flex items-center justify-center gap-1.5 px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded shadow-2xs transition-colors"
-              >
-                <Pause className="w-3.5 h-3.5" />
-                <span>Pause</span>
-              </button>
-            ) : (
-              <button
-                onClick={handleStartVisualization}
-                className="flex-1 h-[38px] flex items-center justify-center gap-1.5 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded shadow-2xs transition-colors"
-              >
-                <Play className="w-3.5 h-3.5 fill-white" />
-                <span>4. Start Visualization</span>
-              </button>
-            )}
-
-            {/* Step Forward button when paused */}
-            {isStepping && !isPlaying && (
-              <button
-                onClick={handleStepForward}
-                className="h-[38px] px-2.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded border border-slate-300"
-                title="Next Relaxation Step"
-              >
-                <SkipForward className="w-3.5 h-3.5" />
-              </button>
-            )}
-
-            {/* 5. Reset Graph Button */}
+          {/* Reset Route Button */}
+          <div className="flex items-end">
             <button
-              onClick={handleResetGraph}
-              className="h-[38px] px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 rounded border border-slate-300 transition-colors flex items-center justify-center gap-1"
-              title="Reset graph to default state"
+              type="button"
+              onClick={handleResetRoute}
+              className="w-full h-[38px] px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded border border-slate-300 transition-colors flex items-center justify-center gap-1.5"
+              title="Reset to default route"
             >
               <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
-              <span>5. Reset</span>
+              <span>Reset Route</span>
             </button>
           </div>
         </div>
-
-        {/* Step indicator bar when visualization is running */}
-        {isStepping && activeStep && (
-          <div className="p-3 bg-slate-900 text-white rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-sky-400 font-mono">
-                Step {activeStep.step} / {routeResult.steps.length}:
-              </span>
-              <span className="text-slate-200 font-medium">{activeStep.explanation}</span>
-            </div>
-            <div className="flex items-center gap-3 shrink-0 text-[11px] font-mono text-slate-300">
-              <span className="text-emerald-400">Visited: {activeStep.visitedNodes.length}</span>
-              <span className="text-slate-400">Unvisited: {activeStep.unvisitedNodes.length}</span>
-            </div>
-          </div>
-        )}
       </div>
 
-      {/* Main Grid: Interactive Graph Canvas (Left) + Step trace & details (Right) */}
+      {/* Main Grid: Interactive City Map (Left) + Route Summary & Directions (Right) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column (2 Cols): SVG Graph Canvas */}
+        {/* Left Column (2 Cols): Interactive City Map */}
         <div className="lg:col-span-2 bg-[#0A192F] rounded-xl border border-blue-950 shadow-md p-4 flex flex-col text-white">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 mb-2 border-b border-blue-900/60 text-xs">
             <div className="flex items-center gap-2 text-sky-300">
               <Compass className="w-4 h-4" />
               <span className="font-bold uppercase tracking-wider">
-                Road Network Topology
+                City Emergency Dispatch Map
               </span>
             </div>
 
-            {/* Visual Node Legend */}
-            <div className="flex flex-wrap items-center gap-2.5 text-[10.5px] text-slate-300">
+            {/* Map Legend */}
+            <div className="flex flex-wrap items-center gap-3 text-[10.5px] text-slate-300">
               <span className="flex items-center gap-1">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                Visited / In Path
+                Start
               </span>
               <span className="flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-slate-600" />
-                Unvisited
+                <span className="w-2.5 h-2.5 rounded-full bg-red-500" />
+                Destination
               </span>
               <span className="flex items-center gap-1">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse" />
-                Current Processing
+                <span className="w-2.5 h-2.5 rounded-full bg-sky-500" />
+                Along Route
               </span>
               <span className="flex items-center gap-1">
                 <span className="w-3.5 h-1 bg-emerald-400 rounded-full" />
-                Optimal Path
+                Best Route
               </span>
             </div>
           </div>
 
-          {/* SVG Graph Viewport */}
+          {/* SVG Road Map Viewport */}
           <div className="relative w-full aspect-[16/10] min-h-[300px] bg-[#071326] rounded-lg border border-blue-900/40 overflow-hidden flex items-center justify-center select-none">
             <svg viewBox="0 0 960 540" className="w-full h-full">
               <defs>
@@ -335,7 +203,7 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
 
               <rect width="100%" height="100%" fill="url(#roadGrid)" />
 
-              {/* Draw Edges */}
+              {/* Draw Road Segments */}
               {CITY_EDGES.map((edge, idx) => {
                 const nodeA = CITY_NODES.find((n) => n.id === edge.from);
                 const nodeB = CITY_NODES.find((n) => n.id === edge.to);
@@ -359,7 +227,7 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
                       filter={isOnPath ? 'url(#routeGlow)' : undefined}
                     />
 
-                    {/* Distance Badge on Edge */}
+                    {/* Distance Badge */}
                     <g transform={`translate(${midX}, ${midY})`}>
                       <rect
                         x="-20"
@@ -380,19 +248,17 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
                         fontFamily="JetBrains Mono, monospace"
                         fontWeight="bold"
                       >
-                        {edge.distanceKm}k
+                        {edge.distanceKm} km
                       </text>
                     </g>
                   </g>
                 );
               })}
 
-              {/* Draw Nodes */}
+              {/* Draw City Locations */}
               {CITY_NODES.map((node) => {
                 const isSource = node.id === sourceId;
                 const isDest = node.id === destinationId;
-                const isCurrent = node.id === currentNodeId;
-                const isVisited = visitedSet.has(node.id);
                 const isHospital = node.type === 'hospital';
                 const isInFinalPath = routeResult.path.includes(node.id);
 
@@ -404,57 +270,44 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
                     onMouseEnter={() => setHoveredNode(node)}
                     onMouseLeave={() => setHoveredNode(null)}
                   >
-                    {/* Ring for source, destination or current processing node */}
-                    {(isSource || isDest || isCurrent) && (
+                    {(isSource || isDest) && (
                       <circle
                         cx={node.x}
                         cy={node.y}
                         r="24"
                         fill="none"
-                        stroke={
-                          isCurrent
-                            ? '#fbbf24'
-                            : isSource
-                            ? '#10b981'
-                            : '#ef4444'
-                        }
+                        stroke={isSource ? '#10b981' : '#ef4444'}
                         strokeWidth="2"
                         className="animate-ping opacity-60"
                       />
                     )}
 
-                    {/* Main Node Circle */}
                     <circle
                       cx={node.x}
                       cy={node.y}
                       r={isHospital ? 18 : 14}
                       fill={
-                        isCurrent
-                          ? '#b45309'
-                          : isSource
+                        isSource
                           ? '#059669'
                           : isDest
                           ? '#dc2626'
-                          : isVisited || isInFinalPath
+                          : isInFinalPath
                           ? '#0284c7'
                           : '#1e293b'
                       }
                       stroke={
-                        isCurrent
-                          ? '#fbbf24'
-                          : isSource
+                        isSource
                           ? '#34d399'
                           : isDest
                           ? '#f87171'
-                          : isVisited || isInFinalPath
+                          : isInFinalPath
                           ? '#38bdf8'
                           : '#475569'
                       }
-                      strokeWidth={isHospital || isCurrent ? 3 : 2}
-                      filter={isVisited ? 'url(#routeGlow)' : undefined}
+                      strokeWidth={isHospital ? 3 : 2}
+                      filter={isInFinalPath ? 'url(#routeGlow)' : undefined}
                     />
 
-                    {/* Node Interior Icon */}
                     {isHospital ? (
                       <text
                         x={node.x}
@@ -470,7 +323,6 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
                       <circle cx={node.x} cy={node.y} r="3.5" fill="#ffffff" />
                     )}
 
-                    {/* Node Label Card */}
                     <g transform={`translate(${node.x}, ${node.y + (isHospital ? 24 : 20)})`}>
                       <rect
                         x="-36"
@@ -480,13 +332,11 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
                         rx="3"
                         fill="#0b172a"
                         stroke={
-                          isCurrent
-                            ? '#fbbf24'
-                            : isSource
+                          isSource
                             ? '#10b981'
                             : isDest
                             ? '#ef4444'
-                            : isVisited
+                            : isInFinalPath
                             ? '#38bdf8'
                             : '#334155'
                         }
@@ -497,13 +347,11 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
                         y="12"
                         textAnchor="middle"
                         fill={
-                          isCurrent
-                            ? '#fef08a'
-                            : isSource
+                          isSource
                             ? '#6ee7b7'
                             : isDest
                             ? '#fca5a5'
-                            : isVisited
+                            : isInFinalPath
                             ? '#bae6fd'
                             : '#94a3b8'
                         }
@@ -525,33 +373,33 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
                 <div className="flex items-center gap-1.5 font-bold text-sky-300">
                   <MapPin className="w-3.5 h-3.5 text-sky-400" />
                   <span>
-                    {hoveredNode.name} [{hoveredNode.shortCode}]
+                    {hoveredNode.name} ({hoveredNode.shortCode})
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-300 mt-0.5">{hoveredNode.description}</p>
-                <p className="text-[10px] text-sky-400/80 mt-1 font-mono">
-                  Click to select as Destination Hospital
+                <p className="text-[10px] text-sky-400/80 mt-1">
+                  Click to set as destination
                 </p>
               </div>
             )}
           </div>
 
           <div className="mt-2 text-[11px] text-slate-400 flex items-center justify-between">
-            <span>Click any node to change destination and recompute shortest route.</span>
-            <span className="font-mono">Weights = Distance (km)</span>
+            <span>Click any location on the map to set it as your destination.</span>
+            <span>Distances shown in km</span>
           </div>
         </div>
 
-        {/* Right Column (1 Col): Shortest Path Summary & Step-by-Step Trace */}
+        {/* Right Column (1 Col): Route Summary & Turn-by-Turn Road Segments */}
         <div className="space-y-4">
           {/* Summary Card */}
           <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-4">
             <div className="flex items-center justify-between pb-2 border-b border-slate-100">
               <span className="text-xs font-bold text-[#0F2042] uppercase tracking-wider">
-                Shortest Route Results
+                Recommended Route Summary
               </span>
-              <span className="text-[10.5px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">
-                Dijkstra Optimal
+              <span className="text-[10.5px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">
+                Fastest Path
               </span>
             </div>
 
@@ -563,7 +411,7 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
                 </p>
               </div>
               <div>
-                <span className="text-slate-500 text-[11px]">Estimated Transit:</span>
+                <span className="text-slate-500 text-[11px]">Estimated Travel Time:</span>
                 <p className="text-xl font-bold font-mono text-emerald-700 mt-0.5 flex items-center gap-1">
                   <Clock className="w-4 h-4" />
                   ~{routeResult.totalTimeMins} min
@@ -571,10 +419,10 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
               </div>
             </div>
 
-            {/* Sequence */}
+            {/* Route Stops */}
             <div className="space-y-1.5 text-xs">
-              <span className="text-slate-500 font-semibold text-[11px]">Route Node Sequence:</span>
-              <div className="p-2.5 rounded bg-sky-50 border border-sky-200 space-y-1.5 font-mono text-[11px]">
+              <span className="text-slate-500 font-semibold text-[11px]">Route Stops:</span>
+              <div className="p-2.5 rounded bg-sky-50 border border-sky-200 space-y-1.5 text-[11px]">
                 {routeResult.path.map((nodeId, idx) => {
                   const node = CITY_NODES.find((n) => n.id === nodeId);
                   const isSource = idx === 0;
@@ -596,7 +444,7 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
                         <span className="font-bold text-slate-800">{node?.name}</span>
                       </div>
                       <span className="text-[10.5px] text-slate-500 font-mono">
-                        [{node?.shortCode}]
+                        {isSource ? 'Start' : isDest ? 'Arrive' : node?.shortCode}
                       </span>
                     </div>
                   );
@@ -605,44 +453,42 @@ export const RouteManagement: React.FC<RouteManagementProps> = ({
             </div>
           </div>
 
-          {/* Educational Step-by-Step Explanation Box */}
+          {/* Road Segments / Turn-by-Turn Directions */}
           <div className="bg-[#0F2042] text-white rounded-xl p-4 shadow-xs text-xs space-y-2.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 font-bold text-sky-300">
-                <Table className="w-4 h-4 text-sky-400" />
-                <span>Dijkstra Algorithm Trace</span>
+                <Navigation className="w-4 h-4 text-sky-400" />
+                <span>Road Segments & Directions</span>
               </div>
-              <span className="text-[10px] font-mono text-emerald-300">
-                O((V + E) log V)
+              <span className="text-[10.5px] text-emerald-300 font-semibold">
+                {routeResult.edgesTraversed.length} {routeResult.edgesTraversed.length === 1 ? 'leg' : 'legs'}
               </span>
             </div>
 
-            <p className="text-[11px] text-slate-300 leading-snug">
-              Dijkstra iteratively selects the unvisited node with the smallest tentative distance, marks it visited, and relaxes all outward edges:
-            </p>
-
-            <div className="p-2 bg-black/40 rounded font-mono text-[10.5px] text-sky-200 border border-blue-900/60">
-              d[v] = min(d[v], d[u] + weight(u, v))
-            </div>
-
-            {/* Scrollable Trace */}
-            <div className="max-h-48 overflow-y-auto divide-y divide-blue-900/40 border border-blue-900/50 rounded bg-blue-950/40">
-              {routeResult.steps.map((st) => (
-                <div
-                  key={st.step}
-                  className={`p-2 text-[10.5px] transition-colors ${
-                    activeStep?.step === st.step ? 'bg-sky-950/90 border-l-2 border-amber-400' : ''
-                  }`}
-                >
-                  <div className="flex justify-between font-bold text-sky-200">
-                    <span>Step {st.step}: Vertex {st.currentNode}</span>
-                    <span className="text-emerald-400 font-mono">
-                      Visited ({st.visitedNodes.length})
-                    </span>
-                  </div>
-                  <p className="text-slate-300 text-[10px] mt-0.5">{st.explanation}</p>
-                </div>
-              ))}
+            <div className="max-h-56 overflow-y-auto divide-y divide-blue-900/40 border border-blue-900/50 rounded bg-blue-950/40">
+              {routeResult.edgesTraversed.length === 0 ? (
+                <p className="p-3 text-[11px] text-slate-300">
+                  Start and destination are the same location.
+                </p>
+              ) : (
+                routeResult.edgesTraversed.map((edge, idx) => {
+                  const fromNode = CITY_NODES.find((n) => n.id === edge.from);
+                  const toNode = CITY_NODES.find((n) => n.id === edge.to);
+                  return (
+                    <div key={`${edge.from}-${edge.to}-${idx}`} className="p-2.5 text-[11px] space-y-0.5">
+                      <div className="flex items-center justify-between font-bold text-sky-200">
+                        <span>{edge.roadName}</span>
+                        <span className="text-emerald-400 font-mono">
+                          {edge.distanceKm} km · ~{edge.avgTimeMins}m
+                        </span>
+                      </div>
+                      <p className="text-slate-300 text-[10.5px]">
+                        {fromNode?.name || edge.from} → {toNode?.name || edge.to}
+                      </p>
+                    </div>
+                  );
+                })
+              )}
             </div>
           </div>
         </div>

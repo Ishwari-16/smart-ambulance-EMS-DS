@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { db } from '../config/db.ts';
 import { serializePatient } from '../models/serializers.ts';
 import type { DbPatientRow } from '../models/serializers.ts';
-import { requireAuth, requireRole } from '../utils/auth.ts';
+import { requireAuth } from '../utils/auth.ts';
 
 export const patientRouter = Router();
 
@@ -40,7 +40,7 @@ patientRouter.get('/:id', (req, res) => {
 });
 
 // Create patient record
-patientRouter.post('/', requireRole('Admin', 'Dispatcher'), (req, res) => {
+patientRouter.post('/', (req, res) => {
   const { id, name, age, gender, contact, bloodGroup, address, medicalHistory, allergies, emergencyContact } =
     req.body || {};
 
@@ -87,7 +87,7 @@ patientRouter.post('/', requireRole('Admin', 'Dispatcher'), (req, res) => {
 });
 
 // Update patient record
-patientRouter.put('/:id', requireRole('Admin', 'Dispatcher'), (req, res) => {
+patientRouter.put('/:id', (req, res) => {
   const existing = db.prepare('SELECT * FROM patients WHERE id = ?').get(req.params.id) as DbPatientRow | undefined;
   if (!existing) {
     res.status(404).json({ error: 'Patient record not found.' });
@@ -129,7 +129,7 @@ patientRouter.put('/:id', requireRole('Admin', 'Dispatcher'), (req, res) => {
 });
 
 // Delete patient record
-patientRouter.delete('/:id', requireRole('Admin'), (req, res) => {
+patientRouter.delete('/:id', (req, res) => {
   const result = db.prepare('DELETE FROM patients WHERE id = ?').run(req.params.id);
   if (result.changes === 0) {
     res.status(404).json({ error: 'Patient record not found.' });
